@@ -1,0 +1,107 @@
+%!Adobe-FontList 1.25
+%Locale:0x419
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:TrueType
+FontName:Philosopher-Bold
+FamilyName:Philosopher
+StyleName:Bold
+FullName:Philosopher Bold
+MenuName:Philosopher
+StyleBits:2
+FamilyNameNative:Philosopher
+StyleNameNative:Bold
+FullNameNative:Philosopher Bold
+WritingScript:Cyrillic
+OutlineFileName:M:\FortuRama\Font\Philosopher-Bold.ttf
+DataFormat:sfntData
+hasSVG:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:109220
+FileModTime:1796585514
+WeightClass:700
+WidthClass:5
+AngleClass:0
+NameArray:0,Win,1,Philosopher
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:TrueType
+FontName:Philosopher-BoldItalic
+FamilyName:Philosopher
+StyleName:Bold Italic
+FullName:Philosopher Bold Italic
+MenuName:Philosopher
+StyleBits:3
+FamilyNameNative:Philosopher
+StyleNameNative:Bold Italic
+FullNameNative:Philosopher Bold Italic
+WritingScript:Cyrillic
+OutlineFileName:M:\FortuRama\Font\Philosopher-BoldItalic.ttf
+DataFormat:sfntData
+hasSVG:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:117284
+FileModTime:1796585514
+WeightClass:700
+WidthClass:5
+AngleClass:1
+NameArray:0,Win,1,Philosopher
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:TrueType
+FontName:Philosopher-Italic
+FamilyName:Philosopher
+StyleName:Italic
+FullName:Philosopher Italic
+MenuName:Philosopher
+StyleBits:1
+FamilyNameNative:Philosopher
+StyleNameNative:Italic
+FullNameNative:Philosopher Italic
+WritingScript:Cyrillic
+OutlineFileName:M:\FortuRama\Font\Philosopher-Italic.ttf
+DataFormat:sfntData
+hasSVG:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:116940
+FileModTime:1796585514
+WeightClass:400
+WidthClass:5
+AngleClass:1
+NameArray:0,Win,1,Philosopher
+%EndFont
+
+%BeginFont
+Handler:DirectoryHandler
+FontType:TrueType
+FontName:Philosopher-Regular
+FamilyName:Philosopher
+StyleName:Regular
+FullName:Philosopher Regular
+MenuName:Philosopher
+StyleBits:0
+FamilyNameNative:Philosopher
+StyleNameNative:Regular
+FullNameNative:Philosopher Regular
+WritingScript:Cyrillic
+OutlineFileName:M:\FortuRama\Font\Philosopher-Regular.ttf
+DataFormat:sfntData
+hasSVG:no
+hasCOLR:no
+VariableFontType:NonVariableFont
+FileLength:110628
+FileModTime:1796585514
+WeightClass:400
+WidthClass:5
+AngleClass:0
+NameArray:0,Win,1,Philosopher
+%EndFont
+

@@ -1,0 +1,806 @@
+@import url('https://fonts.googleapis.com/css2?family=Marcellus&family=Nunito:wght@600;800&display=swap');:root{--cream:#fff5eb;--peach:#f6d9c9;--pink:#efc6ce;--rose:#d98b9c;--ink:#5c3028;--gold:#d69b67}*{box-sizing:border-box}body{margin:0;color:var(--ink);font-family:Nunito,sans-serif;background:radial-gradient(ellipse at top,#fff8f0,#f7e1dc 48%,#ead3dc);min-height:100vh}.app{width:min(100%,520px);margin:auto;padding:12px 14px 100px}header{display:flex;align-items:center;justify-content:space-between;gap:7px}.brand,.crystals{background:#fff2e9;border:2px solid #d9a98c;border-radius:30px;padding:9px 12px;box-shadow:0 5px 18px #8b5b6722}.brand{font: bold clamp(15px,4vw,22px) Marcellus;white-space:nowrap}.crystals{font-size:18px;color:#d65aa5}.crystals b{color:var(--ink)}button{cursor:pointer;color:var(--ink)}.crystals button{border:0;border-radius:50%;background:#ffe1d4;font-size:20px}.seer{height:165px;margin:12px 0;border:1px solid #e4b9a8;border-radius:22px;background:#f8e9e4aa;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}.moon{position:absolute;left:8%;top:10%;font-size:38px;color:#e7ad7c}.avatar{font-size:95px;filter:drop-shadow(0 5px 3px #6d3d3d33)}.seer p{position:absolute;right:8px;bottom:8px;background:#fff7ef;border:1px solid #dba990;border-radius:15px;padding:7px 10px;font-size:12px;max-width:65%;text-align:center}.wheel-area{display:flex;align-items:center;flex-direction:column}.wheel{width:min(78vw,350px);aspect-ratio:1;position:relative;filter:drop-shadow(0 7px 5px #80544a30)}canvas{width:100%;height:100%}.pointer{position:absolute;top:-4px;left:50%;transform:translateX(-50%);border-left:18px solid transparent;border-right:18px solid transparent;border-top:36px solid #8b5141;z-index:2}.hub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:18%;height:18%;border-radius:50%;display:grid;place-items:center;background:#ffe6ba;border:5px solid #9e634e;color:#a56b53;font-size:25px}#spin{margin:12px;width:min(85%,330px);padding:14px;border:2px solid #a76a50;border-radius:40px;background:linear-gradient(#fff4e8,#f4d3c3);font: bold 23px Marcellus;box-shadow:0 5px #bd8c70}#spin:disabled{opacity:.7}#result{min-height:25px;font-size:18px;font-weight:800;text-align:center}h2{text-align:center;font:18px Marcellus}.options{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{min-height:105px;border:1.5px solid #bb8c7b;border-radius:17px;background:#fff2e9;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;font-weight:800;font-size:12px;box-shadow:0 5px 15px #c98c6922}.choice span{font-size:27px}.choice span b{color:#d85d75}.choice.active{border:2px solid #f29c61;box-shadow:0 0 0 3px #ffdfb7}.locked{opacity:.65;position:relative}.choice small{font-size:9px}nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(calc(100% - 24px),500px);display:grid;grid-template-columns:repeat(4,1fr);background:#fff0e6ee;border:2px solid #d6a38b;border-radius:27px;padding:7px;box-shadow:0 6px 22px #82564a33}nav button{border:0;background:none;font-size:24px;display:flex;flex-direction:column;align-items:center;font-weight:800}nav small{font-size:10px}dialog{width:min(90%,400px);border:2px solid #d6a38b;border-radius:22px;background:#fff4eb;color:var(--ink);padding:22px}dialog::backdrop{background:#49303a66;backdrop-filter:blur(3px)}#close{float:right;border:0;border-radius:50%;font-size:22px;background:#f3d7cf}.modal-title{font:24px Marcellus}.modal-card{background:#ffeadf;border-radius:14px;padding:14px;margin-top:12px}@media(max-width:350px){.brand{font-size:14px;padding:8px}.crystals{font-size:14px}.choice{font-size:10px}}
+
+body {
+  background-image: linear-gradient(rgba(255, 245, 235, .08), rgba(255, 245, 235, .12)), url("../Background.png");
+  background-position: center top;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+.wheel-rotor {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  transform-origin: center;
+}
+.wheel-image,
+.wheel-labels {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wheel-image {
+  z-index: 0;
+  object-fit: contain;
+}
+.wheel-labels {
+  z-index: 1;
+  pointer-events: none;
+}
+.pointer {
+  top: -20px;
+  left: 50%;
+  width: 14%;
+  height: auto;
+  border: 0;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.crystals {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ink);
+}
+.crystal-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+
+.seer {
+  height: auto;
+  min-height: 0;
+  margin: 8px 0 12px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+.seer p {
+  position: static;
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+@font-face {
+  font-family: "Philosopher";
+  src: url("../Font/Philosopher-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Philosopher";
+  src: url("../Font/Philosopher-Bold.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Philosopher";
+  src: url("../Font/Philosopher-Italic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Philosopher";
+  src: url("../Font/Philosopher-BoldItalic.ttf") format("truetype");
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+}
+
+body,
+button,
+dialog,
+.brand,
+#spin,
+h2,
+.modal-title {
+  font-family: "Philosopher", serif;
+}
+.brand,
+#spin,
+h2,
+.modal-title,
+.crystals b,
+#result,
+.choice,
+nav button {
+  font-weight: 700;
+}
+.seer p {
+  font-style: italic;
+  font-weight: 400;
+}
+
+nav .nav-icon {
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin-bottom: 2px;
+  object-fit: contain;
+}
+nav {
+  grid-template-columns: repeat(4, 1fr);
+}
+nav button[data-action="gift"],
+nav button[data-action="horoscope"] {
+  position: relative;
+}
+nav button[data-action="achievements"] {
+  position: relative;
+}
+.achievement-badge {
+  position: absolute;
+  top: 0;
+  left: calc(50% + 6px);
+  width: 12px;
+  height: 12px;
+  border: 2px solid #fff8f0;
+  border-radius: 50%;
+  background: #df6683;
+  box-shadow: 0 1px 4px #5c302855;
+}
+.achievement-badge[hidden] {
+  display: none;
+}
+.daily-badge {
+  position: absolute;
+  top: -1px;
+  left: calc(50% + 5px);
+  display: grid;
+  width: 18px;
+  height: 18px;
+  place-items: center;
+  border: 2px solid #fff8f0;
+  border-radius: 50%;
+  background: #df6683;
+  color: #fff;
+  font: 700 12px/1 "Philosopher", serif;
+  box-shadow: 0 1px 4px #5c302855;
+}
+.daily-badge[hidden] {
+  display: none;
+}
+header {
+  justify-content: flex-end;
+}
+
+button {
+  transition: transform 120ms ease, filter 120ms ease, box-shadow 120ms ease;
+}
+button:active:not(:disabled) {
+  transform: translateY(2px) scale(.97);
+  filter: brightness(.97);
+}
+#spin:active:not(:disabled) {
+  transform: translateY(4px) scale(.98);
+  box-shadow: 0 1px rgba(189, 140, 112, .4);
+}
+@media (prefers-reduced-motion: reduce) {
+  button {
+    transition: none;
+  }
+}
+.choice-icon {
+  display: block;
+  width: 62px;
+  height: 48px;
+  object-fit: contain;
+  flex: 0 0 auto;
+}
+.secret-lock[hidden],
+.secret-icon[hidden] {
+  display: none;
+}
+.choice {
+  min-height: 122px;
+  gap: 10px;
+  font-size: 14px;
+}
+.choice span {
+  font-size: 30px;
+}
+@media (max-width: 350px) {
+  .choice {
+    min-height: 112px;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .choice-icon {
+    width: 54px;
+    height: 42px;
+  }
+}
+
+:root {
+  --outline: #a76a50;
+  --palette-panel: #fff2e9;
+  --palette-panel-light: #fff4eb;
+  --palette-button: #f7d9cd;
+  --palette-control: var(--palette-button);
+  --palette-accent: #d98b9c;
+  --palette-highlight: #efb3a5;
+  --palette-selected: #f6ddd1;
+  --palette-on-accent: #fff;
+  --palette-button-text: var(--ink);
+  --palette-selected-text: var(--ink);
+}
+:root[data-color-theme="new-year"] {
+  --outline: #7daac2;
+  --palette-panel: rgba(224, 242, 250, .96);
+  --palette-panel-light: rgba(240, 249, 253, .97);
+  --palette-button: rgba(198, 226, 241, .96);
+  --palette-accent: rgba(157, 202, 225, .97);
+  --palette-highlight: rgba(170, 214, 235, .9);
+  --palette-selected: rgba(194, 221, 238, .98);
+  --palette-on-accent: #36576a;
+}
+:root[data-color-theme="pink"] {
+  --outline: #bd7593;
+  --palette-panel: rgba(255, 231, 240, .96);
+  --palette-panel-light: rgba(255, 244, 248, .97);
+  --palette-button: rgba(246, 194, 214, .96);
+  --palette-accent: rgba(229, 157, 187, .97);
+  --palette-highlight: rgba(239, 177, 202, .9);
+  --palette-selected: rgba(246, 192, 212, .98);
+  --palette-on-accent: #63384b;
+}
+:root[data-color-theme="gotick"] {
+  --ink: #ffe5e9;
+  --outline: #f45e77;
+  --palette-panel: rgba(48, 6, 20, .92);
+  --palette-panel-light: rgba(66, 8, 25, .96);
+  --palette-button: rgba(98, 13, 34, .96);
+  --palette-control: rgba(107, 8, 32, .98);
+  --palette-accent: rgba(129, 13, 39, .97);
+  --palette-highlight: rgba(255, 93, 119, .72);
+  --palette-selected: rgba(105, 10, 31, .98);
+  --palette-on-accent: #ffe8ec;
+  --palette-button-text: #ffe8ec;
+  --palette-selected-text: #ffe8ec;
+}
+:root[data-color-theme="sky"] {
+  --outline: #788bbd;
+  --palette-panel: rgba(228, 235, 252, .96);
+  --palette-panel-light: rgba(242, 246, 255, .97);
+  --palette-button: rgba(193, 205, 239, .96);
+  --palette-accent: rgba(145, 164, 218, .97);
+  --palette-highlight: rgba(169, 184, 231, .9);
+  --palette-selected: rgba(204, 214, 245, .98);
+  --palette-on-accent: #344064;
+}
+:root[data-color-theme="nature"] {
+  --outline: #b36e38;
+  --palette-panel: rgba(255, 237, 215, .96);
+  --palette-panel-light: rgba(255, 248, 236, .97);
+  --palette-button: rgba(246, 199, 153, .96);
+  --palette-accent: rgba(225, 148, 83, .97);
+  --palette-highlight: rgba(239, 177, 119, .9);
+  --palette-selected: rgba(244, 204, 163, .98);
+  --palette-on-accent: #59351d;
+}
+:root[data-color-theme="gotick"] #spin {
+  background: linear-gradient(135deg, rgba(132, 18, 42, .98), rgba(67, 5, 22, .98));
+  color: #ffe8ec;
+  box-shadow: 0 5px #3f0617, 0 0 14px rgba(246, 68, 99, .32);
+}
+:root[data-color-theme="gotick"] #spin:active:not(:disabled) {
+  box-shadow: 0 1px #3f0617, 0 0 10px rgba(246, 68, 99, .28);
+}
+:root[data-color-theme="gotick"] .daily-badge,
+:root[data-color-theme="gotick"] .achievement-badge {
+  border-color: var(--palette-panel-light);
+  background: var(--palette-accent);
+}
+.brand,
+.crystals,
+#spin,
+.choice,
+nav,
+dialog,
+#close {
+  border-color: var(--outline);
+}
+.brand,
+.crystals,
+nav {
+  background: var(--palette-panel);
+}
+#spin {
+  border-color: var(--outline);
+  background: linear-gradient(var(--palette-panel-light), var(--palette-button));
+  box-shadow: 0 4px rgba(167, 106, 80, .42);
+}
+.choice {
+  border-color: var(--outline);
+  background: var(--palette-panel);
+}
+.choice.active {
+  border-color: var(--outline);
+  border-width: 3px;
+  background: var(--palette-selected);
+  color: var(--palette-selected-text);
+  box-shadow: 0 0 0 3px var(--palette-highlight), 0 4px 12px rgba(60, 30, 20, .28);
+}
+dialog {
+  border-color: var(--outline);
+  background: var(--palette-panel-light);
+}
+#close {
+  background: var(--palette-button);
+}
+.modal-card {
+  border-color: var(--outline);
+  background: var(--palette-panel);
+}
+.locked {
+  opacity: 1;
+  color: var(--ink);
+  background: var(--palette-panel-light);
+}
+#close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  float: none;
+  border: 1px solid var(--outline);
+  display: grid;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  place-items: center;
+  line-height: 1;
+}
+.modal-card {
+  border: 1px solid var(--outline);
+  text-align: center;
+}
+.reward-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-weight: 700;
+}
+.reward-line img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+}
+dialog.achievements-modal {
+  width: min(94vw, 740px);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+dialog.shop-modal {
+  width: min(94vw, 740px);
+  max-height: 88vh;
+  overflow-y: auto;
+}
+.shop-title {
+  margin-bottom: 16px;
+}
+.shop-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.shop-tab {
+  min-width: 0;
+  padding: 9px 6px;
+  border: 1.5px solid var(--outline);
+  border-radius: 24px;
+  background: var(--palette-panel-light);
+  font: 700 16px "Philosopher", serif;
+}
+.shop-tab.is-active {
+  background: var(--palette-accent);
+  color: var(--palette-on-accent);
+}
+.shop-notice {
+  margin: 0 0 14px;
+  text-align: center;
+  font-size: 14px;
+}
+.shop-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.shop-card {
+  display: flex;
+  min-width: 0;
+  min-height: 300px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px;
+  border: 1.5px solid var(--outline);
+  border-radius: 20px;
+  background: linear-gradient(var(--palette-panel-light), var(--palette-panel));
+  text-align: center;
+}
+.shop-preview {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--outline);
+  border-radius: 20px;
+  object-fit: cover;
+}
+.wheel-theme-preview {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  flex: 0 0 auto;
+}
+.wheel-theme-preview img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.wheel-theme-preview .wheel-preview-body {
+  z-index: 1;
+}
+.wheel-theme-preview .wheel-preview-arrow {
+  top: -5%;
+  right: auto;
+  bottom: auto;
+  left: 50%;
+  width: 15%;
+  height: auto;
+  transform: translateX(-50%);
+  z-index: 3;
+}
+.shop-pack-preview {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid var(--outline);
+  border-radius: 20px;
+  background: var(--palette-panel);
+}
+.shop-pack-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.color-theme-preview {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 14%;
+  border: 1px solid var(--preview-outline);
+  border-radius: 20px;
+  background: var(--preview-panel);
+}
+.color-theme-preview span {
+  display: block;
+  height: 22%;
+  border: 1px solid var(--preview-outline);
+  border-radius: 20px;
+}
+.color-theme-preview span:first-child {
+  width: 100%;
+  background: var(--preview-panel-light);
+}
+.color-theme-preview span:nth-child(2) {
+  width: 80%;
+  background: var(--preview-button);
+}
+.color-theme-preview span:last-child {
+  width: 60%;
+  background: var(--preview-accent);
+}
+.color-theme-preview[data-color-preview="original"] {
+  --preview-outline: #a76a50;
+  --preview-panel: #fff2e9;
+  --preview-panel-light: #fff4eb;
+  --preview-button: #f7d9cd;
+  --preview-accent: #d98b9c;
+}
+.color-theme-preview[data-color-preview="pink"] {
+  --preview-outline: #bd7593;
+  --preview-panel: #ffe7f0;
+  --preview-panel-light: #fff4f8;
+  --preview-button: #f6c2d6;
+  --preview-accent: #e59dbb;
+}
+.color-theme-preview[data-color-preview="gotick"] {
+  --preview-outline: #f45e77;
+  --preview-panel: #300614;
+  --preview-panel-light: #420819;
+  --preview-button: #620d22;
+  --preview-accent: #810d27;
+}
+.color-theme-preview[data-color-preview="sky"] {
+  --preview-outline: #788bbd;
+  --preview-panel: #e4ebfc;
+  --preview-panel-light: #f2f6ff;
+  --preview-button: #c1cdef;
+  --preview-accent: #91a4da;
+}
+.color-theme-preview[data-color-preview="nature"] {
+  --preview-outline: #b36e38;
+  --preview-panel: #ffedd7;
+  --preview-panel-light: #fff8ec;
+  --preview-button: #f6c799;
+  --preview-accent: #e19453;
+}
+.color-theme-price {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.shop-no-icon-preview {
+  color: #754536;
+  font: 700 clamp(20px, 4vw, 32px) "Philosopher", serif;
+}
+:root[data-color-theme="gotick"] .shop-no-icon-preview {
+  color: var(--ink);
+}
+.shop-card h3 {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.shop-action {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border: 1px solid var(--outline);
+  border-radius: 22px;
+  background: var(--palette-control);
+  color: var(--palette-button-text);
+  font: 700 15px "Philosopher", serif;
+}
+.shop-action:disabled {
+  cursor: default;
+  opacity: .7;
+}
+.shop-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.shop-price img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+.shop-empty {
+  padding: 30px 12px;
+  text-align: center;
+}
+.achievements-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: fit-content;
+  max-width: calc(100% - 48px);
+  margin: 0 auto 18px;
+  padding: 8px 24px;
+  border-radius: 999px;
+  background: var(--palette-panel);
+  font-size: clamp(20px, 4vw, 28px);
+}
+.achievements-title::before,
+.achievements-title::after {
+  content: "✧";
+  color: var(--outline);
+  font-size: .8em;
+}
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.achievement-card {
+  display: flex;
+  min-width: 0;
+  min-height: 196px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 10px;
+  border: 1.5px solid var(--outline);
+  border-radius: 20px;
+  background: linear-gradient(var(--palette-panel-light), var(--palette-panel));
+  text-align: center;
+}
+.achievement-icon {
+  width: 64px;
+  height: 60px;
+  object-fit: contain;
+}
+.achievement-card h3 {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  margin: 8px 0 12px;
+  font-size: 15px;
+  line-height: 1.15;
+}
+.achievement-progress {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-height: 28px;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--palette-button);
+}
+.achievement-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--palette-highlight);
+}
+.achievement-progress-label {
+  position: relative;
+  z-index: 1;
+  font-size: 14px;
+  font-weight: 700;
+}
+.achievement-card.is-complete {
+  border-color: var(--outline);
+}
+.achievement-claim {
+  display: flex;
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 6px;
+  border: 1px solid var(--outline);
+  border-radius: 18px;
+  background: var(--palette-control);
+  color: var(--palette-button-text);
+  font: 700 14px/1 "Philosopher", serif;
+}
+.achievement-claim .reward-line {
+  color: #a64c63;
+}
+:root[data-color-theme="gotick"] .achievement-claim .reward-line {
+  color: #fff;
+}
+.achievement-claimed {
+  font-weight: 700;
+}
+@media (max-width: 420px) {
+  .achievements-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .shop-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .shop-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .shop-card {
+    min-height: 260px;
+    padding: 9px;
+  }
+  .shop-card h3 {
+    font-size: 14px;
+  }
+}
+@media (max-width: 350px) {
+  .achievement-card {
+    min-height: 180px;
+    padding: 10px 8px;
+  }
+  .achievement-icon {
+    width: 54px;
+    height: 52px;
+  }
+  .achievement-card h3 {
+    font-size: 13px;
+  }
+  .achievement-progress-label {
+    font-size: 12px;
+  }
+}
+
+.wheel-area {
+  position: relative;
+  isolation: isolate;
+  padding-top: calc(min(44vw, 205px) + 10px);
+}
+.goddess {
+  position: absolute;
+  z-index: 0;
+  top: -12px;
+  left: 50%;
+  width: min(100vw, 430px);
+  height: auto;
+  transform: translateX(-50%);
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
+}
+.goddess:focus-visible {
+  outline: 3px solid var(--outline);
+  outline-offset: 3px;
+}
+.wheel {
+  z-index: 1;
+}
+#spin {
+  position: relative;
+  z-index: 1;
+  width: min(85%, 315px);
+  margin-top: 3px;
+  margin-bottom: 21px;
+  padding: 13px;
+  font-size: 21px;
+}
+
+.seer {
+  position: relative;
+  z-index: 2;
+}
+.seer p {
+  position: relative;
+  top: 12px;
+  display: flex;
+  height: 74px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px clamp(24px, 11vw, 56px);
+  border: 2px solid var(--outline);
+  border-radius: 28px;
+  background: var(--palette-panel-light);
+  box-shadow: 0 4px 12px #82564a26;
+  font-size: clamp(14px, 4vw, 16px);
+  line-height: 1.2;
+  text-align: center;
+}
+@media (max-width: 350px) {
+  .seer p {
+    padding: 8px clamp(20px, 11vw, 36px);
+    font-size: 14px;
+  }
+}

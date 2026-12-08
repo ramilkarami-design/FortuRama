@@ -3,6 +3,7 @@ const ctx=canvas.getContext('2d');
 const wheel=document.querySelector('#wheel-rotor');
 const spinBtn=document.querySelector('#spin');
 const modal=document.querySelector('#modal');
+const insufficientModal=document.querySelector('#insufficient-modal');
 const balanceDisplay=document.querySelector('#balance');
 const giftBadge=document.querySelector('#gift-badge');
 const horoscopeBadge=document.querySelector('#horoscope-badge');
@@ -192,6 +193,11 @@ function show(title,text){
   modal.showModal();
 }
 
+function showInsufficientFunds(){
+  document.querySelector('#insufficient-text').innerHTML='<h2 class="modal-title">Не хватает кристаллов</h2>';
+  insufficientModal.showModal();
+}
+
 function isBackgroundOwned(background){
   return background.free||localStorage.getItem(`fateBackgroundOwned:${background.id}`)==='true';
 }
@@ -298,7 +304,7 @@ function applySavedBackground(){
   applyBackground(background&&isBackgroundOwned(background)?background.id:'original');
 }
 
-function showShop(tab='backgrounds',notice=''){
+function showShop(tab='backgrounds'){
   const tabs=[
     {id:'backgrounds',title:'Фон'},
     {id:'wheel',title:'Колесо'},
@@ -377,8 +383,8 @@ function showShop(tab='backgrounds',notice=''){
   modal.classList.remove('achievements-modal');
   modal.classList.add('shop-modal');
   document.querySelector('#modal-text').innerHTML=`<h2 class="modal-title achievements-title shop-title">Магазин</h2>
+    <div class="shop-balance" aria-live="polite">Баланс: <img src="Cristal.png" alt=""><b id="shop-balance">${balance}</b></div>
     <div class="shop-tabs" role="tablist" aria-label="Разделы магазина">${tabButtons}</div>
-    ${notice?`<p class="shop-notice" role="status">${notice}</p>`:''}
     ${panel}`;
   modal.showModal();
 }
@@ -394,7 +400,7 @@ function handleShopAction(button){
   }
   if(button.dataset.shopAction!=='buy'||isBackgroundOwned(background))return;
   if(balance<background.price){
-    showShop('backgrounds',`Не хватает кристаллов для фона «${background.name}».`);
+    showInsufficientFunds();
     return;
   }
   balance-=background.price;
@@ -423,7 +429,7 @@ function handleIconPackAction(button){
   }
   if(button.dataset.iconPackAction!=='buy'||isIconPackOwned(pack))return;
   if(balance<pack.price){
-    showShop('icons',`Не хватает кристаллов для набора «${pack.name}».`);
+    showInsufficientFunds();
     return;
   }
   balance-=pack.price;
@@ -445,7 +451,7 @@ function handleColorThemeAction(button){
   }
   if(button.dataset.colorThemeAction!=='buy'||isColorThemeOwned(theme))return;
   if(balance<theme.price){
-    showShop('colors',`Не хватает кристаллов для цветовой темы «${theme.name}».`);
+    showInsufficientFunds();
     return;
   }
   balance-=theme.price;
@@ -467,7 +473,7 @@ function handleWheelThemeAction(button){
   }
   if(button.dataset.wheelThemeAction!=='buy'||isWheelThemeOwned(theme))return;
   if(balance<theme.price){
-    showShop('wheel',`Не хватает кристаллов для колеса «${theme.name}».`);
+    showInsufficientFunds();
     return;
   }
   balance-=theme.price;
@@ -500,7 +506,7 @@ function showAchievements(){
       <img class="achievement-icon" src="${achievement.icon}" alt="">
       <h3>${title}</h3>
       ${complete&&!claimed
-        ? `<button class="achievement-claim" data-achievement-id="${achievement.id}" aria-label="Получить награду: ${achievement.reward} кристаллов"><span class="reward-line">+${achievement.reward}<img src="Cristal.png" alt=""></span></button>`
+        ? `<button class="achievement-claim" data-achievement-id="${achievement.id}" aria-label="Забрать ${achievement.reward} кристаллов за достижение «${title}»"><span class="reward-line">+${achievement.reward}<img src="Cristal.png" alt=""></span></button>`
         : complete
           ? '<div class="achievement-progress achievement-claimed" aria-label="Награда получена">Получено</div>'
           : achievement.hiddenUntilComplete
@@ -549,6 +555,8 @@ function claimAchievement(id){
 
 function updateBalance(){
   balanceDisplay.textContent=balance;
+  const shopBalance=document.querySelector('#shop-balance');
+  if(shopBalance)shopBalance.textContent=balance;
   localStorage.fateCrystals=balance;
 }
 
@@ -744,6 +752,7 @@ goddess.addEventListener('keydown',event=>{
 });
 
 document.querySelector('#close').onclick=()=>modal.close();
+document.querySelector('#insufficient-close').onclick=()=>insufficientModal.close();
 
 document.querySelector('#modal-text').addEventListener('click',event=>{
   const tab=event.target.closest('[data-shop-tab]');
@@ -798,6 +807,8 @@ window.addEventListener('storage',event=>{
   if(event.key==='fateCrystals'&&event.newValue!==null){
     balance=Number(event.newValue)||0;
     balanceDisplay.textContent=balance;
+    const shopBalance=document.querySelector('#shop-balance');
+    if(shopBalance)shopBalance.textContent=balance;
   }
   if(event.key==='fateCrystals'||event.key==='giftDate'||event.key==='horoscopeDate'){
     updateDailyBadges();

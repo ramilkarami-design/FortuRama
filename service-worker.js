@@ -1,4 +1,4 @@
-const CACHE = 'fate-v71';
+const CACHE = 'fate-v73';
 const FILES = [
   './',
   './index.html',

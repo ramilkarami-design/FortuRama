@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#f8e9e1">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" sizes="32x32" href="Favicon-32.png">
@@ -13,13 +13,11 @@
 </head>
 <body>
   <main class="app">
-    <header>
-      <div class="crystals"><img class="crystal-icon" src="Cristal.png" alt=""><b id="balance">0</b></div>
-    </header>
     <section class="seer">
       <p id="message">Ну что, подружки, сейчас я помогу вам узнать, что приготовила судьба!</p>
     </section>
     <section class="wheel-area">
+      <div class="crystals"><img class="crystal-icon" src="Cristal.png" alt=""><b id="balance">0</b></div>
       <img class="goddess" src="Goddess/Ramilya1.png" alt="" role="button" tabindex="0" aria-label="Нажми 10 раз, чтобы открыть секретную рулетку">
       <div class="wheel">
         <div class="wheel-rotor" id="wheel-rotor">
@@ -60,6 +58,10 @@
   <dialog id="modal">
     <button id="close">×</button>
     <div id="modal-text"></div>
+  </dialog>
+  <dialog id="insufficient-modal">
+    <button id="insufficient-close" aria-label="Закрыть">×</button>
+    <div id="insufficient-text"></div>
   </dialog>
   <script src="js/app.js"></script>
   <script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(console.warn));</script>

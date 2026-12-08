@@ -17,7 +17,27 @@
       <p id="message">Ну что, подружки, сейчас я помогу вам узнать, что приготовила судьба!</p>
     </section>
     <section class="wheel-area">
-      <div class="crystals"><img class="crystal-icon" src="Cristal.png" alt=""><b id="balance">0</b></div>
+      <nav aria-label="Ежедневные функции и разделы">
+        <button data-action="horoscope">
+          <img class="nav-icon" src="Icons/Daily.png" alt="" aria-hidden="true">
+          <span class="daily-badge" id="horoscope-badge" aria-hidden="true" hidden>!</span>
+          <small>Гороскоп</small>
+        </button>
+        <button data-action="gift">
+          <img class="nav-icon" src="Icons/Gift.png" alt="" aria-hidden="true">
+          <span class="daily-badge" id="gift-badge" aria-hidden="true" hidden>!</span>
+          <small>Подарок</small>
+        </button>
+        <button data-action="achievements">
+          <img class="nav-icon" src="Icons/Achive.png" alt="" aria-hidden="true">
+          <span class="achievement-badge" id="achievement-badge" aria-hidden="true" hidden></span>
+          <small>Достижения</small>
+        </button>
+        <button data-action="shop">
+          <img class="nav-icon" src="Icons/Shop.png" alt="" aria-hidden="true">
+          <small>Магазин</small>
+        </button>
+      </nav>
       <img class="goddess" src="Goddess/Ramilya1.png" alt="" role="button" tabindex="0" aria-label="Нажми 10 раз, чтобы открыть секретную рулетку">
       <div class="wheel">
         <div class="wheel-rotor" id="wheel-rotor">
@@ -33,27 +53,6 @@
       <button class="choice" data-type="truth"><img class="choice-icon" src="Icons/TrueOrLie.png" alt="" aria-hidden="true">Разоблачение</button>
       <button class="choice locked" data-type="secret"><span class="secret-lock" aria-hidden="true">🔒</span><img class="choice-icon secret-icon" src="Icons/Love.png" alt="" aria-hidden="true" hidden>Секретная рулетка</button>
     </section>
-    <nav>
-      <button data-action="horoscope">
-        <img class="nav-icon" src="Icons/Daily.png" alt="" aria-hidden="true">
-        <span class="daily-badge" id="horoscope-badge" aria-hidden="true" hidden>!</span>
-        <small>Гороскоп</small>
-      </button>
-      <button data-action="gift">
-        <img class="nav-icon" src="Icons/Gift.png" alt="" aria-hidden="true">
-        <span class="daily-badge" id="gift-badge" aria-hidden="true" hidden>!</span>
-        <small>Подарок</small>
-      </button>
-      <button data-action="achievements">
-        <img class="nav-icon" src="Icons/Achive.png" alt="" aria-hidden="true">
-        <span class="achievement-badge" id="achievement-badge" aria-hidden="true" hidden></span>
-        <small>Достижения</small>
-      </button>
-      <button data-action="shop">
-        <img class="nav-icon" src="Icons/Shop.png" alt="" aria-hidden="true">
-        <small>Магазин</small>
-      </button>
-    </nav>
   </main>
   <dialog id="modal">
     <button id="close">×</button>

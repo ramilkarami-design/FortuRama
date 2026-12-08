@@ -346,7 +346,7 @@ nav {
   border-width: 3px;
   background: var(--palette-selected);
   color: var(--palette-selected-text);
-  box-shadow: 0 0 0 3px var(--palette-highlight), 0 4px 12px rgba(60, 30, 20, .28);
+  box-shadow: none;
 }
 dialog {
   border-color: var(--outline);
@@ -799,12 +799,6 @@ dialog.shop-modal {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 82%, transparent 100%);
 }
-.wheel-area > .crystals {
-  position: absolute;
-  z-index: 2;
-  top: 8px;
-  left: 0;
-}
 .goddess:focus-visible {
   outline: 3px solid var(--outline);
   outline-offset: 3px;
@@ -870,7 +864,7 @@ body {
   height: 100vh;
   height: 100dvh;
   min-height: 0;
-  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: 6px;
   overflow: hidden;
   padding: max(8px, env(safe-area-inset-top)) 14px max(8px, env(safe-area-inset-bottom));
@@ -879,8 +873,8 @@ body {
   margin: 0;
 }
 .seer p {
-  height: clamp(54px, 9vh, 74px);
-  padding: 6px;
+  height: clamp(52px, 8vh, 64px);
+  padding: 4px 6px;
   font-size: clamp(12px, 3.6vw, 15px);
 }
 .wheel-area {
@@ -893,7 +887,7 @@ body {
   flex: 0 1 auto;
 }
 #spin {
-  margin: 3px 0 0;
+  margin: 3px 0 3px;
   padding: 10px 12px;
   font-size: clamp(18px, 2.6vh, 21px);
 }
@@ -906,12 +900,73 @@ body {
   gap: 5px;
 }
 nav {
-  position: static;
+  position: absolute;
+  top: 8px;
   left: auto;
   bottom: auto;
+  right: 0;
   width: 100%;
+  height: 100px;
   margin: 0;
   transform: none;
+  grid-template-columns: 48px minmax(0, 1fr) 48px;
+  grid-template-rows: repeat(2, 48px);
+  gap: 4px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  z-index: 4;
+}
+nav button {
+  position: relative;
+  display: grid;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  place-items: center;
+  border: 1.5px solid var(--outline);
+  border-radius: 50%;
+  background: var(--palette-panel);
+  box-shadow: 0 3px 8px #5c302833;
+  color: var(--palette-button-text);
+}
+nav button[data-action="achievements"] {
+  grid-column: 1;
+  grid-row: 1;
+}
+nav button[data-action="shop"] {
+  grid-column: 1;
+  grid-row: 2;
+}
+nav button[data-action="horoscope"] {
+  grid-column: 3;
+  grid-row: 1;
+}
+nav button[data-action="gift"] {
+  grid-column: 3;
+  grid-row: 2;
+}
+nav .nav-icon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 27px;
+  height: 27px;
+  margin: 0;
+  transform: translate(-50%, -50%);
+}
+nav small {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 @media (max-height: 650px) {
   .wheel-area {
@@ -935,7 +990,7 @@ nav {
     height: min(36px, 7vh);
   }
   nav {
-    padding: 5px;
+    padding: 0;
   }
   nav .nav-icon {
     width: 22px;
@@ -966,4 +1021,10 @@ nav {
   .choice {
     min-height: 60px;
   }
+}
+#spin,
+#spin:active:not(:disabled),
+:root[data-color-theme="gotick"] #spin,
+:root[data-color-theme="gotick"] #spin:active:not(:disabled) {
+  box-shadow: none;
 }

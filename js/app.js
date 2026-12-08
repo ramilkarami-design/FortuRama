@@ -4,7 +4,6 @@ const wheel=document.querySelector('#wheel-rotor');
 const spinBtn=document.querySelector('#spin');
 const modal=document.querySelector('#modal');
 const insufficientModal=document.querySelector('#insufficient-modal');
-const balanceDisplay=document.querySelector('#balance');
 const giftBadge=document.querySelector('#gift-badge');
 const horoscopeBadge=document.querySelector('#horoscope-badge');
 const achievementBadge=document.querySelector('#achievement-badge');
@@ -554,7 +553,6 @@ function claimAchievement(id){
 }
 
 function updateBalance(){
-  balanceDisplay.textContent=balance;
   const shopBalance=document.querySelector('#shop-balance');
   if(shopBalance)shopBalance.textContent=balance;
   localStorage.fateCrystals=balance;
@@ -636,7 +634,7 @@ async function openHoroscope(){
   await loadHoroscopes();
   const today=todayKey();
   if(localStorage.horoscopeDate===today){
-    show('Гороскоп на сегодня',horoscopeForToday());
+    show('Гороскоп',horoscopeForToday());
     return;
   }
   const message=horoscopeForToday();
@@ -646,7 +644,7 @@ async function openHoroscope(){
   updateBalance();
   updateDailyBadges();
   updateAchievementBadge();
-  show('Гороскоп на сегодня',`${message}<br><br><span class="reward-line">+10 кристаллов<img src="Cristal.png" alt=""></span>`);
+  show('Гороскоп',`${message}<br><br><span class="reward-line">+10 кристаллов<img src="Cristal.png" alt=""></span>`);
 }
 
 function spin(requestedType=type){
@@ -806,7 +804,6 @@ document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>{
 window.addEventListener('storage',event=>{
   if(event.key==='fateCrystals'&&event.newValue!==null){
     balance=Number(event.newValue)||0;
-    balanceDisplay.textContent=balance;
     const shopBalance=document.querySelector('#shop-balance');
     if(shopBalance)shopBalance.textContent=balance;
   }

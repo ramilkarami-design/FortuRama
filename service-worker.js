@@ -1,4 +1,4 @@
-const CACHE = 'fate-v79';
+const CACHE = 'fate-v87';
 const FILES = [
   './',
   './index.html',
@@ -14,6 +14,8 @@ const FILES = [
   './wheel.png',
   './Arrow.png',
   './Cristal.png',
+  './Icons/Profile.png',
+  './Icons/box.png',
   './Font/Philosopher-Regular.ttf',
   './Font/Philosopher-Bold.ttf',
   './Font/Philosopher-Italic.ttf',
@@ -37,6 +39,7 @@ const FILES = [
   './Goddess/Ramilya2.png',
   './Goddess/Ramilya10.png',
   './Goddess/Ramilya6.png',
+  './Goddess/Ramilya7.png',
   './Goddess/Ramilya13.png',
   './Backgrounds/Новый год.png',
   './Backgrounds/Розовое таро.png',

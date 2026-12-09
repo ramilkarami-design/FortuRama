@@ -172,22 +172,177 @@ function updateSecretRouletteButton(){
   secretButton.querySelector('.secret-icon').hidden=!unlocked;
 }
 
-function recordGoddessTap(){
-  if(localStorage.getItem('fateSecretUnlocked')==='true')return;
-  const taps=Math.min(10,Math.max(0,Number(localStorage.getItem('fateSecretTapCount'))||0)+1);
-  localStorage.setItem('fateSecretTapCount',String(taps));
-  if(taps===10){
-    localStorage.setItem('fateSecretUnlocked','true');
-    updateSecretRouletteButton();
-    show('Секретная рулетка открыта!','Теперь можно крутить её в режиме «Секретная рулетка».');
+function removeTapBasedSecretUnlock(){
+  if(localStorage.getItem('fateSecretTapCount')===null)return;
+  localStorage.removeItem('fateSecretTapCount');
+  localStorage.removeItem('fateSecretUnlocked');
+}
+
+function profileId(){
+  let id=localStorage.getItem('fateProfileId');
+  if(!id){
+    const bytes=new Uint8Array(16);
+    crypto.getRandomValues(bytes);
+    id=Array.from(bytes,value=>value.toString(16).padStart(2,'0')).join('');
+    localStorage.setItem('fateProfileId',id);
+  }
+  return id;
+}
+
+function getCrystalIconSource(){
+  return localStorage.getItem('fateCrystalIcon')==='box'?'Icons/box.png':'Cristal.png';
+}
+
+function crystalIconMarkup(){
+  return `<img class="crystal-icon" data-crystal-icon src="${getCrystalIconSource()}" alt="">`;
+}
+
+function applyCrystalIcon(){
+  document.querySelectorAll('img[src="Cristal.png"], img[data-crystal-icon]').forEach(image=>{
+    image.src=getCrystalIconSource();
+    image.dataset.crystalIcon='';
+  });
+}
+
+function escapeHtml(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  })[char]);
+}
+
+function profileAvatar(){
+  return localStorage.getItem('fateProfileAvatar')||'Goddess/Ramilya1.png';
+}
+
+function loadProfileImage(file){
+  return new Promise((resolve,reject)=>{
+    const image=new Image();
+    const objectUrl=URL.createObjectURL(file);
+    image.onload=()=>{
+      URL.revokeObjectURL(objectUrl);
+      resolve(image);
+    };
+    image.onerror=()=>{
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('The selected file could not be decoded as an image.'));
+    };
+    image.src=objectUrl;
+  });
+}
+
+async function uploadProfileAvatar(file){
+  if(!file.type.startsWith('image/')){
+    showProfile('Выберите файл изображения.');
     return;
   }
-  updateSecretRouletteButton();
+  if(file.size===0||file.size>20*1024*1024){
+    showProfile('Размер фото должен быть меньше 20 МБ.');
+    return;
+  }
+  try{
+    const image=await loadProfileImage(file);
+    const scale=Math.min(1,512/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const context=canvas.getContext('2d');
+    if(!context)throw new Error('Unable to create a canvas context for the profile image.');
+    context.fillStyle='#fff';
+    context.fillRect(0,0,canvas.width,canvas.height);
+    context.drawImage(image,0,0,canvas.width,canvas.height);
+    localStorage.setItem('fateProfileAvatar',canvas.toDataURL('image/jpeg',0.82));
+    showProfile('Фото профиля обновлено.');
+  }catch(error){
+    console.error('Unable to save the profile image.',error);
+    showProfile('Не удалось загрузить фото. Выберите другое изображение.');
+  }
+}
+
+function showProfile(notice=''){
+  const name=localStorage.getItem('fateProfileName')||'Гостья';
+  const avatar=profileAvatar();
+  const statistics=[
+    ['Всего вращений','fateSpins'],
+    ['Получено «да»','fateYesResults'],
+    ['Получено «нет»','fateNoResults'],
+    ['Гороскопы прочитаны','fateHoroscopeViews'],
+    ['Правда раскрыта','fateTruthResults'],
+    ['Ложь поймана','fateLieResults']
+  ];
+  const stats=statistics.map(([label,key])=>`<div class="profile-stat"><span>${label}</span><b>${Math.max(0,Number(localStorage.getItem(key))||0)}</b></div>`).join('');
+  const completed=achievements.filter(achievement=>getAchievementProgress(achievement)>=achievement.target).length;
+  const visits=Math.max(0,Number(localStorage.getItem('fateVisitCount'))||0);
+  modal.classList.remove('achievements-modal','shop-modal');
+  modal.classList.add('profile-modal');
+  document.querySelector('#modal-text').innerHTML=`<h2 class="modal-title achievements-title profile-title">Профиль</h2>
+    <section class="profile-summary">
+      <div class="profile-avatar-wrap">
+        <button class="profile-avatar-button${avatar.startsWith('data:image/')?' is-uploaded':''}" type="button" data-profile-avatar-toggle aria-label="Выбрать картинку профиля" aria-expanded="false">
+          <img src="${escapeHtml(avatar)}" alt="">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+        </button>
+        <input class="sr-only" type="file" accept="image/*" data-profile-avatar-upload aria-label="Выбрать фото из галереи телефона">
+      </div>
+      <div class="profile-details">
+        <form class="profile-name-form" data-profile-name-form>
+          <label class="sr-only" for="profile-name">Имя профиля</label>
+          <input id="profile-name" name="name" maxlength="24" value="${escapeHtml(name)}" aria-label="Имя профиля">
+          <button type="submit" aria-label="Сохранить имя"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
+        </form>
+        <div class="profile-metrics">
+          <div class="profile-metric"><span>${crystalIconMarkup()}</span><span>Баланс: <b>${balance}</b></span></div>
+          <div class="profile-metric"><span aria-hidden="true">▦</span><span>Дней захода: <b>${visits}</b></span></div>
+        </div>
+      </div>
+    </section>
+    <section class="profile-statistics">
+      <h3>Статистика</h3>
+      <div class="profile-stat-grid">${stats}</div>
+    </section>
+    <button class="profile-achievements" type="button" data-profile-achievements>
+      <span aria-hidden="true">🏆</span><span>Достижений: <b>${completed}</b></span><span aria-hidden="true">›</span>
+    </button>
+    <form class="profile-promo-form" data-profile-promo-form>
+      <label for="profile-promo-code">Ввести промокод</label>
+      <div><input id="profile-promo-code" name="code" maxlength="32" autocomplete="off" placeholder="Промокод"><button type="submit">Применить</button></div>
+    </form>
+    <p class="profile-notice" role="status"${notice?'':' hidden'}>${escapeHtml(notice)}</p>`;
+  applyCrystalIcon();
+  modal.showModal();
+}
+
+function redeemProfileCode(code){
+  const normalized=code.trim().toLowerCase();
+  const rewards={
+    admin99:()=>{balance+=500;updateBalance();return 'Промокод активирован: +500 кристаллов.';},
+    masha:()=>{localStorage.setItem('fateCrystalIcon','box');applyCrystalIcon();return 'Иконка кристаллов изменена на коробку.';},
+    sex:()=>{localStorage.setItem('fateSecretUnlocked','true');updateSecretRouletteButton();return 'Секретная рулетка открыта!';}
+  };
+  if(!Object.prototype.hasOwnProperty.call(rewards,normalized))return 'Такого промокода нет.';
+  const storageKey=`fateRedeemedCodes:${profileId()}`;
+  let redeemed=[];
+  try{
+    const saved=JSON.parse(localStorage.getItem(storageKey)||'[]');
+    if(Array.isArray(saved))redeemed=saved;
+  }catch(error){
+    console.error('Unable to read redeemed profile promo codes.',error);
+    return 'Не удалось проверить промокод. Обновите страницу и попробуйте снова.';
+  }
+  if(redeemed.includes(normalized))return 'Этот промокод уже использован в вашем профиле.';
+  const notice=rewards[normalized]();
+  redeemed.push(normalized);
+  localStorage.setItem(storageKey,JSON.stringify(redeemed));
+  return notice;
 }
 
 function show(title,text){
   modal.classList.remove('achievements-modal');
   modal.classList.remove('shop-modal');
+  modal.classList.remove('profile-modal');
   document.querySelector('#modal-text').innerHTML=`<h2 class="modal-title">${title}</h2><div class="modal-card">${text}</div>`;
   modal.showModal();
 }
@@ -314,7 +469,7 @@ function showShop(tab='backgrounds'){
   const cards=shopBackgrounds.filter(background=>background.id!=='new-year').map(background=>{
     const owned=isBackgroundOwned(background);
     const selected=selectedId===background.id;
-    const action=selected?'Выбран':owned?'Выбрать':`<span class="shop-price">${background.price}<img src="Cristal.png" alt=""></span>`;
+    const action=selected?'Выбран':owned?'Выбрать':`<span class="shop-price">${background.price}${crystalIconMarkup()}</span>`;
     const label=selected?`Фон «${background.name}» выбран`:owned?`Выбрать фон «${background.name}»`:`Купить фон «${background.name}» за ${background.price} кристаллов`;
     return `<article class="shop-card">
       <img class="shop-preview" src="${background.src}" alt="">
@@ -325,7 +480,7 @@ function showShop(tab='backgrounds'){
   const iconCards=iconPacks.filter(pack=>pack.id!=='new-year').map(pack=>{
     const owned=isIconPackOwned(pack);
     const selected=localStorage.getItem('fateSelectedIconPack')===pack.id&&owned;
-    const action=selected?'Выбран':owned?'Выбрать':`<span class="shop-price">${pack.price}<img src="Cristal.png" alt=""></span>`;
+    const action=selected?'Выбран':owned?'Выбрать':`<span class="shop-price">${pack.price}${crystalIconMarkup()}</span>`;
     const label=selected?`Набор «${pack.name}» выбран`:owned?`Выбрать набор «${pack.name}»`:`Купить набор «${pack.name}» за ${pack.price} кристаллов`;
     const preview=`<img src="Icon/${pack.prefix}1.png" alt="">`;
     return `<article class="shop-card">
@@ -344,7 +499,7 @@ function showShop(tab='backgrounds'){
   const colorThemeCards=colorThemes.map(theme=>{
     const owned=isColorThemeOwned(theme);
     const selected=selectedColorThemeId===theme.id&&owned;
-    const action=selected?'Выбрана':owned?'Выбрать':`<span class="shop-price">${theme.price}<img src="Cristal.png" alt=""></span>`;
+    const action=selected?'Выбрана':owned?'Выбрать':`<span class="shop-price">${theme.price}${crystalIconMarkup()}</span>`;
     const label=selected?`Цветовая тема «${theme.name}» выбрана`:owned?`Выбрать цветовую тему «${theme.name}»`:`Купить цветовую тему «${theme.name}» за ${theme.price} кристаллов`;
     return `<article class="shop-card color-theme-card">
       <div class="color-theme-preview" data-color-preview="${theme.id}" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -357,7 +512,7 @@ function showShop(tab='backgrounds'){
   const wheelThemeCards=wheelThemes.filter(theme=>theme.id!=='new-year').map(theme=>{
     const owned=isWheelThemeOwned(theme);
     const selected=selectedWheelThemeId===theme.id&&owned;
-    const action=selected?'Выбрано':owned?'Выбрать':`<span class="shop-price">${theme.price}<img src="Cristal.png" alt=""></span>`;
+    const action=selected?'Выбрано':owned?'Выбрать':`<span class="shop-price">${theme.price}${crystalIconMarkup()}</span>`;
     const label=selected?`Колесо «${theme.name}» выбрано`:owned?`Выбрать колесо «${theme.name}»`:`Купить колесо «${theme.name}» за ${theme.price} кристаллов`;
     const preview=`<div class="wheel-theme-preview">
       <img class="wheel-preview-body" src="${theme.wheel}" alt="">
@@ -380,9 +535,10 @@ function showShop(tab='backgrounds'){
       : '<p class="shop-empty">В этом разделе пока нет товаров.</p>';
   const tabButtons=tabs.map(item=>`<button class="shop-tab${item.id===tab?' is-active':''}" data-shop-tab="${item.id}" aria-pressed="${item.id===tab}">${item.title}</button>`).join('');
   modal.classList.remove('achievements-modal');
+  modal.classList.remove('profile-modal');
   modal.classList.add('shop-modal');
   document.querySelector('#modal-text').innerHTML=`<h2 class="modal-title achievements-title shop-title">Магазин</h2>
-    <div class="shop-balance" aria-live="polite">Баланс: <img src="Cristal.png" alt=""><b id="shop-balance">${balance}</b></div>
+    <div class="shop-balance" aria-live="polite">Баланс: ${crystalIconMarkup()}<b id="shop-balance">${balance}</b></div>
     <div class="shop-tabs" role="tablist" aria-label="Разделы магазина">${tabButtons}</div>
     ${panel}`;
   modal.showModal();
@@ -505,7 +661,7 @@ function showAchievements(){
       <img class="achievement-icon" src="${achievement.icon}" alt="">
       <h3>${title}</h3>
       ${complete&&!claimed
-        ? `<button class="achievement-claim" data-achievement-id="${achievement.id}" aria-label="Забрать ${achievement.reward} кристаллов за достижение «${title}»"><span class="reward-line">+${achievement.reward}<img src="Cristal.png" alt=""></span></button>`
+        ? `<button class="achievement-claim" data-achievement-id="${achievement.id}" aria-label="Забрать ${achievement.reward} кристаллов за достижение «${title}»"><span class="reward-line">+${achievement.reward}${crystalIconMarkup()}</span></button>`
         : complete
           ? '<div class="achievement-progress achievement-claimed" aria-label="Награда получена">Получено</div>'
           : achievement.hiddenUntilComplete
@@ -517,6 +673,7 @@ function showAchievements(){
     </article>`;
   }).join('');
   modal.classList.remove('shop-modal');
+  modal.classList.remove('profile-modal');
   modal.classList.add('achievements-modal');
   document.querySelector('#modal-text').innerHTML=`<h2 class="modal-title achievements-title">Достижения</h2><section class="achievements-grid" aria-label="Список достижений">${cards}</section>`;
   modal.showModal();
@@ -565,7 +722,11 @@ function todayKey(){
 function recordDailyVisit(){
   const today=todayKey();
   const lastVisit=localStorage.getItem('fateLastVisitDate');
-  if(lastVisit===today)return;
+  if(lastVisit===today){
+    if(localStorage.getItem('fateVisitCount')===null)localStorage.setItem('fateVisitCount','1');
+    return;
+  }
+  localStorage.setItem('fateVisitCount',String((Number(localStorage.getItem('fateVisitCount'))||0)+1));
   const yesterday=new Date();
   yesterday.setDate(yesterday.getDate()-1);
   const streak=Number(localStorage.getItem('fateVisitStreak'))||0;
@@ -627,7 +788,7 @@ function claimGift(){
   localStorage.giftDate=today;
   updateBalance();
   updateDailyBadges();
-  show('Подарок получен!',`<span class="reward-line">+${reward} кристаллов<img src="Cristal.png" alt=""></span>`);
+  show('Подарок получен!',`<span class="reward-line">+${reward} кристаллов${crystalIconMarkup()}</span>`);
 }
 
 async function openHoroscope(){
@@ -644,7 +805,7 @@ async function openHoroscope(){
   updateBalance();
   updateDailyBadges();
   updateAchievementBadge();
-  show('Гороскоп',`${message}<br><br><span class="reward-line">+10 кристаллов<img src="Cristal.png" alt=""></span>`);
+  show('Гороскоп',`${message}<br><br><span class="reward-line">+10 кристаллов${crystalIconMarkup()}</span>`);
 }
 
 function spin(requestedType=type){
@@ -741,18 +902,19 @@ document.querySelectorAll('.choice').forEach(button=>button.onclick=()=>{
   draw();
 });
 
-goddess.addEventListener('click',recordGoddessTap);
-goddess.addEventListener('keydown',event=>{
-  if(event.key==='Enter'||event.key===' '){
-    event.preventDefault();
-    recordGoddessTap();
-  }
-});
-
 document.querySelector('#close').onclick=()=>modal.close();
 document.querySelector('#insufficient-close').onclick=()=>insufficientModal.close();
 
 document.querySelector('#modal-text').addEventListener('click',event=>{
+  const avatarToggle=event.target.closest('[data-profile-avatar-toggle]');
+  if(avatarToggle){
+    document.querySelector('[data-profile-avatar-upload]').click();
+    return;
+  }
+  if(event.target.closest('[data-profile-achievements]')){
+    showAchievements();
+    return;
+  }
   const tab=event.target.closest('[data-shop-tab]');
   if(tab){
     showShop(tab.dataset.shopTab);
@@ -782,6 +944,38 @@ document.querySelector('#modal-text').addEventListener('click',event=>{
   if(achievementButton)claimAchievement(achievementButton.dataset.achievementId);
 });
 
+document.querySelector('#modal-text').addEventListener('submit',event=>{
+  const nameForm=event.target.closest('[data-profile-name-form]');
+  if(nameForm){
+    event.preventDefault();
+    const name=new FormData(nameForm).get('name').trim();
+    if(!name){
+      showProfile('Введите имя профиля.');
+      return;
+    }
+    localStorage.setItem('fateProfileName',name);
+    showProfile('Имя сохранено.');
+    return;
+  }
+  const promoForm=event.target.closest('[data-profile-promo-form]');
+  if(promoForm){
+    event.preventDefault();
+    const code=new FormData(promoForm).get('code');
+    if(!code.trim()){
+      showProfile('Введите промокод.');
+      return;
+    }
+    showProfile(redeemProfileCode(code));
+  }
+});
+
+document.querySelector('#modal-text').addEventListener('change',event=>{
+  const uploadInput=event.target.closest('[data-profile-avatar-upload]');
+  if(!uploadInput)return;
+  const file=uploadInput.files[0];
+  if(file)uploadProfileAvatar(file);
+});
+
 window.addEventListener('fate:upgrade-purchased',()=>{
   recordShopUpgradePurchase();
 });
@@ -798,6 +992,8 @@ document.querySelectorAll('nav button').forEach(button=>button.onclick=()=>{
     showShop();
   }else if(button.dataset.action==='achievements'){
     showAchievements();
+  }else if(button.dataset.action==='profile'){
+    showProfile();
   }
 });
 
@@ -817,11 +1013,13 @@ window.addEventListener('storage',event=>{
 });
 
 recordDailyVisit();
+removeTapBasedSecretUnlock();
 updateSecretRouletteButton();
 applySavedBackground();
 applySavedWheelTheme();
 applySavedColorTheme();
 updateBalance();
+applyCrystalIcon();
 updateDailyBadges();
 updateAchievementBadge();
 scheduleDailyBadgeRefresh();

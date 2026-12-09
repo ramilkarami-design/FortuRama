@@ -1320,3 +1320,8 @@ dialog.profile-modal {
     padding: 7px 2px;
   }
 }
+@media (max-width: 600px) {
+  .profile-metrics {
+    grid-template-columns: 1fr;
+  }
+}

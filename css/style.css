@@ -1049,7 +1049,7 @@ dialog.profile-modal {
 .profile-summary {
   display: grid;
   grid-template-columns: minmax(100px, 150px) minmax(0, 1fr);
-  align-items: center;
+  align-items: start;
   gap: 16px;
 }
 .profile-avatar-wrap {
@@ -1122,7 +1122,7 @@ dialog.profile-modal {
 .profile-promo-form input {
   min-width: 0;
   border: 0;
-  outline-color: var(--outline);
+  outline: none;
   background: transparent;
   color: var(--ink);
   font: 700 17px "Philosopher", serif;
@@ -1130,6 +1130,12 @@ dialog.profile-modal {
 .profile-name-form input {
   width: 100%;
   padding: 9px 14px;
+}
+.profile-name-form:focus-within {
+  box-shadow: 0 0 0 2px var(--outline);
+}
+.profile-promo-form input:focus-visible {
+  box-shadow: 0 0 0 2px var(--outline);
 }
 .profile-name-form button {
   flex: 0 0 40px;
@@ -1150,7 +1156,7 @@ dialog.profile-modal {
   display: flex;
   min-width: 0;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 6px;
   padding: 8px 6px;
   border: 1px solid var(--outline);
@@ -1159,11 +1165,27 @@ dialog.profile-modal {
   font-size: clamp(12px, 2.8vw, 16px);
   white-space: nowrap;
 }
-.profile-metric img {
+.profile-metric-icon {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
+  flex: 0 0 34px;
+  display: grid;
+  place-items: center;
+}
+.profile-metric-icon img {
+  display: block;
+  width: 30px;
+  height: 30px;
   object-fit: contain;
+}
+.profile-metric-icon .crystal-icon[src="Icons/box.png"] {
+  width: 30px;
+  height: 30px;
+}
+.profile-calendar-icon {
+  font-size: 24px;
+  line-height: 1;
 }
 .profile-statistics {
   margin-top: 20px;

@@ -294,8 +294,8 @@ function showProfile(notice=''){
           <button type="submit" aria-label="Сохранить имя"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button>
         </form>
         <div class="profile-metrics">
-          <div class="profile-metric"><span>${crystalIconMarkup()}</span><span>Баланс: <b>${balance}</b></span></div>
-          <div class="profile-metric"><span aria-hidden="true">▦</span><span>Дней захода: <b>${visits}</b></span></div>
+          <div class="profile-metric"><span class="profile-metric-icon">${crystalIconMarkup()}</span><span>Баланс: <b>${balance}</b></span></div>
+          <div class="profile-metric"><span class="profile-metric-icon profile-calendar-icon" aria-hidden="true">▦</span><span>Дней захода: <b>${visits}</b></span></div>
         </div>
       </div>
     </section>
